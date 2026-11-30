@@ -137,6 +137,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **Go API page:** <https://backtest.wickra.org/api/go>
 - **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/go)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>

@@ -123,6 +123,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **R API page:** <https://backtest.wickra.org/api/r>
 - **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/r)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>

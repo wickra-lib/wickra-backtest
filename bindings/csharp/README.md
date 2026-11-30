@@ -111,6 +111,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **C# API page:** <https://backtest.wickra.org/api/csharp>
 - **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/csharp)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>

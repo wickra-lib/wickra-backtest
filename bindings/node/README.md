@@ -125,6 +125,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **Node.js API page:** <https://backtest.wickra.org/api/node>
 - **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/node)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
