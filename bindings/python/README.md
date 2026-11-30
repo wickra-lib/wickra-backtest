@@ -77,6 +77,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **Python API page:** <https://backtest.wickra.org/api/python>
 - **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/python)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>

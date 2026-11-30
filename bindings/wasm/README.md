@@ -95,6 +95,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
 - **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
+- **WebAssembly API page:** <https://backtest.wickra.org/api/wasm>
 - **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/wasm)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-backtest>
