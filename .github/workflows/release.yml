@@ -292,7 +292,7 @@ jobs:
           python-version: "3.11"
       - name: Sync root README into bindings/python so it ships with the wheel
         shell: bash
-        run: cp README.md bindings/python/README.md
+        run: node .github/scripts/readme-links.mjs README.md bindings/python/README.md
       # The Python binding depends only on wickra-backtest-core (no native-tls /
       # OpenSSL), so the manylinux/musllinux containers build the wheel with no
       # extra system dependencies — no vendored-tls feature needed.
@@ -333,7 +333,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Sync root README into bindings/python so it ships in the sdist
-        run: cp README.md bindings/python/README.md
+        run: node .github/scripts/readme-links.mjs README.md bindings/python/README.md
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: bindings/python
@@ -586,7 +586,7 @@ jobs:
 
       - name: Sync root README into bindings/node so it ships with the npm tarball
         shell: bash
-        run: cp ../../README.md README.md
+        run: node ../../.github/scripts/readme-links.mjs ../../README.md README.md
         working-directory: bindings/node
 
       - name: Publish main package to npm (idempotent)
@@ -669,7 +669,7 @@ jobs:
         with:
           tool: wasm-pack
       - name: Sync root README into bindings/wasm so wasm-pack ships it in pkg/
-        run: cp README.md bindings/wasm/README.md
+        run: node .github/scripts/readme-links.mjs README.md bindings/wasm/README.md
       - name: Build WASM package (bundler target)
         run: wasm-pack build bindings/wasm --target bundler --release
       - name: Enrich generated package.json with author + repo metadata
@@ -680,7 +680,7 @@ jobs:
             const pkg = JSON.parse(fs.readFileSync('package.json'));
             pkg.author = 'kingchenc <support@wickra.org>';
             pkg.repository = { type: 'git', url: 'https://github.com/wickra-lib/wickra-backtest' };
-            pkg.homepage = 'https://github.com/wickra-lib/wickra-backtest';
+            pkg.homepage = 'https://backtest.wickra.org';
             pkg.bugs = { url: 'https://github.com/wickra-lib/wickra-backtest/issues' };
             pkg.license = 'MIT OR Apache-2.0';
             pkg.files = [...new Set([...(pkg.files || []), 'LICENSE-MIT', 'LICENSE-APACHE'])];
