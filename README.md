@@ -113,7 +113,7 @@ What it does differently:
 
 | Backtester | Languages | Engine | Strategy is | Book / funding inputs | Latest release |
 |------------|-----------|--------|-------------|----------------------|----------------|
-| **★&nbsp;wickra-backtest** | **Rust · Python · Node.js · WASM · C · C++ · C# · Go · Java · R** | **event-driven, O(1)/bar** | **data (a JSON spec)** | **yes** | unreleased |
+| **★&nbsp;wickra-backtest** | **Rust · Python · Node.js · WASM · C · C++ · C# · Go · Java · R** | **event-driven, O(1)/bar** | **data (a JSON spec)** | **yes** | **2026-11** |
 | nautilus_trader | Rust · Python | event-driven | code | yes | 2026-08 |
 | vectorbt | Python | vectorised | code | — | 2026-07 |
 | backtesting.py | Python | vectorised | code | — | 2026-07 |

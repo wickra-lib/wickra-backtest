@@ -2,9 +2,8 @@
 
 ## Supported versions
 
-This project is pre-1.0 (alpha). Security fixes are applied to the latest
-released version, `0.2.3`, only; please upgrade to the newest release before
-reporting an issue.
+Security fixes are applied to the latest released version, `0.2.3`, only; please
+upgrade to the newest release before reporting an issue.
 
 | Version | Supported |
 |---------|-----------|
@@ -74,10 +73,10 @@ supply chain.
   workflows themselves, the fuzz smoke suite and the full test suite across ten
   language reaches. Line coverage on the engine is tracked by Codecov.
 - *Artefact integrity* — releases are built in CI and never from a maintainer's
-  machine, every commit and tag in the history is signed, and the crates and
-  Python distributions carry build provenance attestations. The C ABI, on which
-  six of the ten reaches depend, is built once per platform in CI and consumed
-  from those artefacts rather than rebuilt per publisher.
+  machine, every commit and tag in the history is signed, and the crates, the
+  Python distributions, the NuGet package, the jar and the C ABI archives carry
+  build provenance attestations. The C ABI, on which six of the ten reaches
+  depend, is built once per platform in CI and consumed from those artefacts
   rather than rebuilt per publisher.
 - *Supply chain* — dependencies are pinned, watched by Dependabot across every
   manifest that has an external dependency, and audited by `cargo-deny` for
@@ -108,10 +107,11 @@ exposure.
 
 Released artifacts can be verified for integrity and authenticity:
 
-- **Build provenance.** The `.crate` files, Python wheels and the sdist carry
-  GitHub build provenance attestations, produced by the release workflow and
-  attached to the GitHub Release as a bundle. Verify a downloaded asset with the
-  GitHub CLI: `gh attestation verify <file> --repo wickra-lib/wickra-backtest`.
+- **Build provenance.** The `.crate` files, the Python wheels and sdist, the
+  NuGet package, the jar and the C ABI archives carry GitHub build provenance
+  attestations, produced by the release workflow and attached to the GitHub
+  Release as a bundle. Verify a downloaded asset with the GitHub CLI:
+  `gh attestation verify <file> --repo wickra-lib/wickra-backtest`.
   The Node and WASM packages carry npm's own provenance instead, published with
   `npm publish --provenance` and shown on the package page.
 - **Signed tags.** Each release corresponds to a signed git tag (`vX.Y.Z`); the
@@ -147,8 +147,8 @@ release is supported.
   `zizmor`. Findings **block the change** in CI until they are fixed.
 - **Pre-release gate.** A release is not cut while an unresolved
   medium-or-higher SCA or SAST finding is outstanding. Because a tag publishes to
-  six registries in one irreversible run, this gate is checked before tagging
-  rather than after.
+  crates.io, PyPI, npm, NuGet and Maven Central in one irreversible run, this
+  gate is checked before tagging rather than after.
 
 ## Vulnerability exploitability (VEX)
 
