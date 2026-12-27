@@ -77,3 +77,11 @@ reason = "an unfinished multithreaded frame needs CParameter::NbWorkers on a C l
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0543"
 reason = "chrono is flagged unmaintained, not vulnerable; it reaches this graph only through arrow-array in the optional parquet stack, and arrow has no chrono-free release. Remove when arrow drops it."
+
+# Pillow, for the cross-library benchmark only: bench.yml installs it from
+# .github/requirements/bench.txt because imageio and matplotlib, which vectorbt
+# needs, ask for it. It is in no published package. cargo-deny does not read Python
+# lock files, so deny.toml has no matching entry.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+reason = "ImageMath integer division by -1 on a mode-I image; neither the benchmark nor any package in bench.txt that needs Pillow calls ImageMath, and it opens no image. No fixed Pillow release exists. Remove with the first one."
