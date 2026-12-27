@@ -12,6 +12,10 @@ Corrected documentation and refreshed dependencies; the library code is unchange
 
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
 - **CI caches the Maven repository with restore-keys.** setup-java's own
   cache keyed on the pom alone, so every version bump started empty and
   fetched every plugin from Maven Central again; in a release train that ran
