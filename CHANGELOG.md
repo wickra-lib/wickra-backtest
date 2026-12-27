@@ -6,8 +6,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-27
+
+Corrected documentation and refreshed dependencies; the library code is unchanged.
+
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
 - **CI caches the Maven repository with restore-keys.** setup-java's own
   cache keyed on the pom alone, so every version bump started empty and
   fetched every plugin from Maven Central again; in a release train that ran
@@ -1504,7 +1512,8 @@ It publishes the refreshed dependency tree and toolchain pins.
   floating major is accurate only until the tag moves, and then it silently
   becomes a false claim a reviewer has no way to spot.
 
-[Unreleased]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/wickra-lib/wickra-backtest/compare/v0.2.0...v0.2.1
