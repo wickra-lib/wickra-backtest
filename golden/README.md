@@ -47,7 +47,24 @@ expected reports.
 ## Wiring a binding in
 
 Read `cases/*.json`, call the binding's `run(open, high, low, close, volume,
-time, spec, capital)`, and compare to `expected/<name>.json`:
+time, spec, capital)`, and compare to `expected/<name>.json`. In Python, from the
+repository root:
+
+```python
+import json
+from pathlib import Path
+
+import wickra_backtest
+
+for path in sorted(Path("golden/cases").glob("*.json")):
+    case = json.loads(path.read_text(encoding="utf-8"))
+    report = wickra_backtest.run(
+        case["open"], case["high"], case["low"], case["close"], case["volume"],
+        case["time"], spec=case["spec"], capital=case["capital"],
+    )
+    expected = Path("golden/expected", f"{case['name']}.json")
+    assert report == json.loads(expected.read_text(encoding="utf-8")), case["name"]
+```
 
 All ten language reaches are wired in and verified against the same reports:
 
