@@ -17,7 +17,6 @@ GitHub's private vulnerability reporting on this repository. Do not open a
 public issue for security problems.
 
 Include the affected version, a description, and a reproduction if possible.
-We aim to acknowledge reports within a few days.
 
 `wickra-backtest` runs entirely locally: it does not place orders, hold API keys
 or connect to exchanges. It is a backtesting library — backtest results are not
