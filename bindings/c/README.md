@@ -11,9 +11,7 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
-**Backtest and live — for C / C++. `cargo build -p wickra-backtest-c --release` — a prebuilt shared/static library plus a generated `wickra_backtest.h`, no system dependencies.**
+**Backtest and live — for C / C++. A shared and a static library, `wickra_backtest.h` and an optional `wickra_backtest.hpp`; no system dependencies.**
 
 The stable **C ABI** for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine, and the
 hub every non-native binding (C#, Java, Go, R) calls through. The same source
@@ -22,17 +20,10 @@ byte-identical to every other binding.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-backtest/releases) — each archive
-has `wickra_backtest.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
-```bash
-cargo build -p wickra-backtest-c --release
-# -> target/release/libwickra_backtest.{so,dylib} or wickra_backtest.dll (+ import lib) + a staticlib
-```
-
-Then compile against the header and link the library.
+Every [release](https://github.com/wickra-lib/wickra-backtest/releases) has one
+`wickra-backtest-c-<target>.tar.gz` for Linux, macOS and Windows, x64 and arm64
+each: both headers and the library. Unpack it, add the include directory, link
+`wickra_backtest`. Without a release archive for your machine, build it yourself:
 
 ### Building from this repository (contributors)
 
@@ -178,33 +169,18 @@ every CI run.
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of the C ABI itself, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+C is the floor of the family's table: 148 ns per bar streaming and 153 ns in one
+batch call, for two EMAs with costs, slippage and a trailing stop over 100 000
+bars. That is the engine plus a function call. `benchmarks/throughput.c` measures
+it; the other languages stand beside it in
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
-- **C and C++ API page:** <https://backtest.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/c)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://backtest.wickra.org/api/c>
+- **What a spec may contain:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
+- **[`examples/c/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/c):** `example.c` (batch), `streaming.c` (bar by bar), `cpp_smoke.cpp` (the RAII wrapper), and `golden_test.c`, which replays the golden corpus through this ABI
+- **Indicator names and parameters:** <https://docs.wickra.org>
 
 ## Security
 

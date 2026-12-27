@@ -11,8 +11,6 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
 **Backtest and live — for C#. `dotnet add package Wickra.Backtest` — prebuilt native library, no system dependencies.**
 
 C# binding for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine. It calls the stable
@@ -26,13 +24,13 @@ every language.
 dotnet add package Wickra.Backtest
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
+The package holds `wickra_backtest` for six runtime identifiers (win, linux and
+osx, x64 and arm64), and `dotnet` copies the one your app runs on to its output.
 
 ### Requirements
 
-- .NET 8 SDK
-- The native library `wickra_backtest` (built from the C-ABI crate)
+- .NET 8 or later. A project that references the source instead of the package
+  also needs `wickra_backtest`, built as below.
 
 ### Building from this repository (contributors)
 
@@ -76,9 +74,8 @@ Console.WriteLine(reportJson);
 the `BacktestReport` JSON string. `volume`/`time` default to zeros / `0..n`. An
 invalid spec throws `InvalidOperationException`; no panic crosses the boundary.
 
-The same strategy also runs one bar at a time, which is what makes a backtest and
-a live loop the same code path -- swap the array for a socket and nothing else
-changes:
+For a live loop, `StreamingBacktest` takes the same `spec` string and one bar per
+`Step`; here `feed` may be the array above or a WebSocket reader:
 
 ```csharp
 using var bt = new StreamingBacktest(spec, capital: 10_000.0);
@@ -98,33 +95,17 @@ finished run throws `ObjectDisposedException`.
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+P/Invoke is nearly free here: `Step` costs 162 ns per bar and `Backtester.Run`
+158 ns, 14 and 5 ns above C on the same 100 000 bars. Run
+`benchmarks/Benchmarks.csproj` for your machine; the full table is in
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
-- **C# API page:** <https://backtest.wickra.org/api/csharp>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/csharp)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://backtest.wickra.org/api/csharp>
+- **Example:** [`examples/csharp/Program.cs`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/csharp/Program.cs) runs an EMA cross both ways and compares the two reports
+- **Writing the spec:** the [field reference](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md) and six commented strategies in the [cookbook](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
+- **Source and issues:** <https://github.com/wickra-lib/wickra-backtest>
 
 ## Security
 

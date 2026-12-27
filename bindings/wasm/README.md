@@ -11,9 +11,7 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
-**Backtest and live — for WASM. `npm install wickra-backtest-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
+**Backtest and live — for WASM. `npm install wickra-backtest-wasm`; see it at work on [backtest-live.wickra.org](https://backtest-live.wickra.org), where this package draws the equity curve without a server.**
 
 WASM binding for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine, built with
 wasm-bindgen. Run a backtest **in the browser** (or any WASM host) with the same
@@ -24,6 +22,11 @@ kernel and values as every other binding — the report is byte-identical.
 ```bash
 npm install wickra-backtest-wasm
 ```
+
+This is wasm-pack's `bundler` build: import it from a project whose bundler
+resolves `.wasm` imports (Vite with `vite-plugin-wasm`, webpack 5 with
+`asyncWebAssembly`). For Node or a page without a bundler, build another target
+as shown below.
 
 ### Requirements
 
@@ -82,33 +85,18 @@ cross-section / reference feeds) and returns the same report JSON. See the
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of wasm-bindgen, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+Under Node the WebAssembly build takes 242 ns per streamed bar and 205 ns in a
+batch, and is faster than the native addon on both (291 and 395 ns): the sandbox
+boundary is cheaper to cross than napi's. `benchmarks/throughput.cjs` runs the
+same series; all rows are in
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
 - **WebAssembly API page:** <https://backtest.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/wasm)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example for Node:** [`examples/wasm/backtest.cjs`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/wasm/backtest.cjs)
+- **Example for the browser:** the source of the demo, [wickra-backtest-live](https://github.com/wickra-lib/wickra-backtest-live)
+- **Strategy specs to try:** [`examples/strategies/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/strategies), explained in the [cookbook](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
 
 ## Security
 

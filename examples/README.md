@@ -11,10 +11,10 @@
 
 ## C / C++ — `examples/c/`
 
-Build the library first (`cargo build -p wickra-backtest-c --release`), then build and run
-the examples via CMake, as the CI C ABI job does:
+Five programs from three sources, run by `ctest` with a golden replay:
 
 ```bash
+cargo build -p wickra-backtest-c --release
 cmake -S examples/c -B examples/c/build
 cmake --build examples/c/build --config Release
 ctest --test-dir examples/c/build -C Release --output-on-failure
@@ -46,19 +46,15 @@ ctest --test-dir examples/c/build -C Release --output-on-failure
 
 ## WASM — `examples/wasm/`
 
-Build the WASM package, serve the repository root, and open the page in a browser;
-the module script inside it is what runs (CI parses it with `node --check`):
-
-```bash
-wasm-pack build bindings/wasm --target web
-python -m http.server 8000     # then open http://localhost:8000/examples/wasm/
-```
+`backtest.cjs` loads the `nodejs` build of the module; the page that runs the
+engine in a browser is [backtest-live.wickra.org](https://backtest-live.wickra.org).
 
 ## Example datasets
 
-The examples are self-contained: the spec and the input are inline, so there is
-no shared `data/` directory to load. The cross-language golden fixtures, which
-every binding is checked against byte for byte, live in [`../golden/`](../golden).
+All ten programs read the two files at the top of this directory, `sample.csv`
+and `ema-cross.json`. `strategies/` has six more specs, explained in the
+[cookbook](../docs/COOKBOOK.md); the inputs and reports the tests compare are in
+[`../golden/`](../golden).
 
 ## One example per language
 

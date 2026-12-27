@@ -12,9 +12,8 @@ cargo install cargo-fuzz
 rustup toolchain install nightly-2026-07-01
 ```
 
-The date is the family's fuzz nightly, pinned in `ci.yml`: a rolling `nightly`
-regressed with a codegen ICE unrelated to this code, so every repository moves
-the date together, on purpose.
+Use this date and not plain `nightly`: it is the compiler `ci.yml` fuzzes with,
+so a crash found here is a crash there.
 
 ## Targets
 
@@ -37,12 +36,12 @@ cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu fill_model
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu data_loader
 ```
 
-Each run continues until a crash is found or it is interrupted. A short
-time-boxed smoke run is what CI does:
+None of them stops by itself. CI bounds each of the five to half a minute:
 
 ```bash
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu spec_parse -- -max_total_time=30
 ```
 
-The expectation for every target is that it never panics: malformed or
-adversarial input must surface as an `Err` or an in-band error, never a crash.
+A backtest that cannot run has to say so. A spec the parser refuses, a request
+with a missing field and a CSV row that is no candle each end in an `Err` with a
+message, and no candle sequence makes the engine or the fill model panic.

@@ -11,8 +11,6 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
 **Backtest and live — for R. `install.packages("wickrabacktest", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
 R binding for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine. Compiled C glue
@@ -28,15 +26,12 @@ From r-universe:
 install.packages("wickrabacktest", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+R compiles the `.Call` glue; the engine comes ready-made, fetched by `configure`
+from the wickra-backtest release that matches the package version.
 
-The package finds the header and native library through two environment
-variables (`WKBT_INC`, `WKBT_LIB`); the library must also be reachable at run
-time (on `PATH` on Windows, `LD_LIBRARY_PATH` / `DYLD_LIBRARY_PATH` elsewhere):
+`WKBT_INC` and `WKBT_LIB` replace that download with an engine of your own. Such a
+library has to be found again when R loads the package (`PATH` on Windows,
+`LD_LIBRARY_PATH` / `DYLD_LIBRARY_PATH` elsewhere):
 
 ```bash
 export WKBT_INC="$PWD/bindings/c/include"
@@ -50,7 +45,6 @@ Rscript bindings/r/tests/run_tests.R
 ### Requirements
 
 - R 4.x with a toolchain (Rtools on Windows, the standard build tools elsewhere)
-- The native library `wickra_backtest` (built from the C-ABI crate)
 
 ### Building from this repository (contributors)
 
@@ -87,9 +81,8 @@ cat(report)  # BacktestReport JSON
 `BacktestReport` as every other binding; an invalid spec or mismatched inputs
 raise an R error, and no panic crosses the FFI boundary.
 
-The same strategy also runs one bar at a time, which is what makes a backtest and
-a live loop the same code path -- swap the vector for a socket and nothing else
-changes:
+A live session steps through the bars as they come. Over a finished history keep
+to `backtest_run`: from R it is more than twenty times faster.
 
 ```r
 bt <- backtest_stream_new(spec, capital = 10000)
@@ -110,33 +103,18 @@ using a finished run raises an error.
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of R's native `.Call` interface over the C ABI, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+`backtest_run` needs 161 ns per bar, as fast as Go or C#, because the vectors
+cross into Rust once. `backtest_stream_step` needs 3 527 ns, nearly all of it in
+the interpreter: enough for a live feed, not for a parameter sweep. Measured by
+`benchmarks/throughput.R`; more in
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
 - **R API page:** <https://backtest.wickra.org/api/r>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/r)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/r/backtest.R`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/r/backtest.R)
+- **How to write `spec`:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
+- **Package builds:** <https://wickra-lib.r-universe.dev/wickrabacktest>
 
 ## Security
 
