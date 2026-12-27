@@ -1,9 +1,10 @@
 # Wickra Backtest — C / C++ examples
 
-The Wickra Backtest C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_backtest.h`](../../bindings/c/include/wickra_backtest.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_backtest.hpp`](../../bindings/c/include/wickra_backtest.hpp), the C++ one.
+A backtest in one call, the same backtest bar by bar, and both again from C++.
+`example.c` and `streaming.c` include only
+[`wickra_backtest.h`](../../bindings/c/include/wickra_backtest.h); `cpp_smoke.cpp`
+uses the RAII layer
+[`wickra_backtest.hpp`](../../bindings/c/include/wickra_backtest.hpp).
 
 ## Build the library
 
@@ -13,15 +14,9 @@ From the workspace root:
 cargo build -p wickra-backtest-c --release
 ```
 
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_backtest.so`     | `-lwickra_backtest` |
-| macOS    | `libwickra_backtest.dylib`  | `-lwickra_backtest` |
-| Windows (MSVC) | `wickra_backtest.dll` | `wickra_backtest.dll.lib` (import lib) |
-
-A static library (`libwickra_backtest.a` / `wickra_backtest.lib`) is emitted alongside.
+CMake finds the result in `target/release/`: `libwickra_backtest.so` or `.dylib`,
+on Windows `wickra_backtest.dll` with its import library
+`wickra_backtest.dll.lib`.
 
 ## Build and run the examples
 
@@ -56,7 +51,8 @@ gcc examples/c/example.c -I bindings/c/include target/release/wickra_backtest.dl
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_backtest.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+A batch run has no handle: `wickra_backtest_run` takes the arrays and the spec and
+hands back one report string to release. A stream has one, and it ends in one of
+two ways: `finish_json` returns the report and takes the handle with it, `free`
+drops the run. [`bindings/c/README.md`](../../bindings/c/README.md) lists all
+twelve exports.

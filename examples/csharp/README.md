@@ -1,22 +1,22 @@
 # Wickra Backtest examples — C#
 
-Runnable C# examples for the [Wickra Backtest C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`Program.cs` runs the EMA cross of [`ema-cross.json`](../ema-cross.json) over
+[`sample.csv`](../sample.csv) with the [C# binding](../../bindings/csharp) of this
+checkout. The project copies the engine from `target/debug`, so a debug build
+comes first:
 
 ```bash
-cargo build -p wickra-backtest-c --release
+cargo build -p wickra-backtest-c
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-dotnet run --project examples/csharp/<Example>
+dotnet run --project examples/csharp -c Release
 ```
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Program.cs` | Run the shared EMA-cross strategy from C#, both ways. |
+| `Program.cs` | `Backtester.Run` over the whole file, then `StreamingBacktest.Step` per bar; exits non-zero if the two reports differ. |

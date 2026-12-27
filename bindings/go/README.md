@@ -11,8 +11,6 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
 **Backtest and live — for Go. `go get github.com/wickra-lib/wickra-backtest-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
 Go binding for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine. It calls the
@@ -22,24 +20,19 @@ language.
 
 ## Install
 
-Use the published **`wickra-backtest-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
 go get github.com/wickra-lib/wickra-backtest-go
 ```
 
-`wickra-backtest-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_backtest.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
+Import that module, not this directory: a release copies the sources there
+together with `wickra_backtest.h` and the compiled engine for six platforms
+(`lib/linux_amd64`, `lib/darwin_arm64`, `lib/windows_amd64` …), which are not in
+git here. A Windows program needs `wickra_backtest.dll` beside the executable or
+on `PATH`; elsewhere the binary carries the path.
 
 ### Requirements
 
 - Go 1.23+ with cgo enabled and a C compiler (GCC/Clang/MinGW)
-- The native library `wickra_backtest` (built from the C-ABI crate)
 
 ### Building from this repository (contributors)
 
@@ -52,13 +45,6 @@ cargo build -p wickra-backtest-c --release
 # macOS arm64: cp target/release/libwickra_backtest.dylib bindings/go/lib/darwin_arm64/
 # Windows x64: cp target/release/wickra_backtest.dll      bindings/go/lib/windows_amd64/
 ```
-
-On Linux/macOS the library path is baked in via rpath. On Windows the DLL must be
-discoverable at run time (next to the executable or on `PATH`).
-
-The published [`wickra-backtest-go`](https://github.com/wickra-lib/wickra-backtest-go)
-module ships these prebuilt libraries for every platform, so end users only run
-`go get` — the staging above is for contributors building from this directory.
 
 **Run the tests.**
 
@@ -97,9 +83,8 @@ The returned JSON is the same `BacktestReport` as every other binding. An invali
 spec or mismatched inputs return an `error` wrapping the engine message; no panic
 crosses the FFI boundary.
 
-The same strategy also runs one bar at a time, which is what makes a backtest and
-a live loop the same code path -- swap the slice for a socket and nothing else
-changes:
+To trade the strategy instead of testing it, open a stream with the same spec and
+call `Step` whenever your exchange connection delivers a closed bar:
 
 ```go
 bt, err := wickrabacktest.NewStreamingBacktest(spec, 10_000.0)
@@ -124,32 +109,18 @@ with `StepJSON`, passing `{"candle": ..., "feeds": ...}` per bar.
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of cgo over the C ABI, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+One cgo call per bar brings streaming to 216 ns, against 148 ns in C; a batch run
+crosses once and stays at 155 ns per bar. `go run ./benchmarks` repeats the
+measurement, and
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary)
+sets it beside the other languages.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/go)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Go API page:** <https://backtest.wickra.org/api/go>
+- **Example:** [`examples/go/backtest.go`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/go/backtest.go), a module of its own that `replace`s this binding with the checkout
+- **Strategy language:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md), with recipes in [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
+- **Released module:** <https://pkg.go.dev/github.com/wickra-lib/wickra-backtest-go>
 
 ## Security
 

@@ -53,7 +53,7 @@ jobs:
       # The CodSpeed action installs its own runner but not this, and
       # taiki-e/install-action has no entry for it, so it comes via binstall --
       # a prebuilt download rather than a five-minute compile of a build tool.
-      - uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-binstall
       - name: Install cargo-codspeed
@@ -70,7 +70,7 @@ jobs:
       # public. The organisation's secret inventory has no CodSpeed entry, so
       # naming one here would be a reference to something that does not exist.
       - name: Run the benchmarks under CodSpeed
-        uses: CodSpeedHQ/action@78102a468f96d8e0ccb92d0ec49425753fc42062 # v5.6.0
+        uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
         with:
           mode: simulation # required since v4; unset means the action fails outright
           run: cargo codspeed run

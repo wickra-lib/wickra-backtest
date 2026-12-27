@@ -1,16 +1,18 @@
 # Wickra Backtest examples — Go
 
-Runnable Go examples for the [Wickra Backtest Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`backtest.go` tests the EMA cross of [`ema-cross.json`](../ema-cross.json) on
+[`sample.csv`](../sample.csv), once as a batch and once bar by bar, and fails if
+the reports are not the same. Its `go.mod` replaces the published module with
+[`bindings/go`](../../bindings/go), so the engine has to lie in that directory's
+`lib/`; for Linux x86-64:
 
 ```bash
 cargo build -p wickra-backtest-c --release
-cp target/release/libwickra_backtest.so bindings/go/lib/linux_amd64/   # match your GOOS_GOARCH
+mkdir -p bindings/go/lib/linux_amd64
+cp target/release/libwickra_backtest.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .

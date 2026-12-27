@@ -84,7 +84,7 @@ fails `scripts/check_binding_surface.py`, which CI runs as `binding-surface`.
 | Component | Lockfile | Tracked? | Why |
 | --- | --- | --- | --- |
 | Workspace (Rust) | `Cargo.lock` | **yes** | The workspace ships binaries (`wkbt`, the fuzz harness) and CI builds from it, so the graph is pinned for reproducible builds. |
-| `bindings/node` | `package-lock.json` | **yes** | Pins the build toolchain for the native binding, and the six platform packages are pinned to the exact version alongside it. CI installs with `npm install`, not `npm ci`: those six have never been published, so they cannot appear in the lock, and `npm ci` refuses a lock that omits a declared dependency. It becomes usable once the first release publishes them. |
+| `bindings/node` | `package-lock.json` | **yes** | Pins the build toolchain for the native binding, and the six platform packages are pinned to the exact version alongside it. CI installs with `npm ci`, which takes exactly what the lock names and refuses a lock that disagrees with the manifest. |
 | `bindings/python` | — | n/a | The published package declares `dependencies = []`; there is nothing to lock at runtime, and the native code is pinned through the workspace `Cargo.lock`. |
 | `.github/requirements` | `ci-dev-py3.txt`, `ci-dev-py39.txt` | **yes** | Hash-pinned dev tooling for the Python job; CI installs them with `--require-hashes`, so the toolchain is a pinned dependency rather than whatever the index served that morning. Split by Python version because 3.9 needs backports later versions do not. |
 | `fuzz` | — | n/a | `fuzz/` is a detached crate with no committed lock; the smoke job resolves fresh, which is fine because it proves the targets still build rather than reproducing a byte-identical binary. |
@@ -143,22 +143,9 @@ illustration and is deliberately not tracked.
    may have moved -- and push the tag:
 
    ```bash
-   git tag -s v0.1.0 <merge-sha> -m "v0.1.0"
-   git push origin v0.1.0
+   git tag -s vX.Y.Z <merge-sha> -m "vX.Y.Z"
+   git push origin vX.Y.Z
    ```
-
-6. Once the publish jobs are green, drop the pre-release wording. Three places
-   say "not released yet" and none of them updates itself:
-
-   - the **Status** section of `README.md`, which currently ends "Not yet
-     released to any registry";
-   - the hand-written **status badge** at the top of `README.md`
-     (`status-alpha%20(WIP)`) -- the seventeen registry badges beside it are
-     generated from the organisation's badge assets and flip on their own, so
-     this is the only badge that needs touching;
-   - the repository **description** on GitHub, which ends "(WIP)".
-
-   Being visibly unreleased is currently true and should stay until it is not.
 
 ### What the tag triggers
 
@@ -188,7 +175,7 @@ instead means the tag a build resolves is one whose assets are already attached:
 eight publish jobs have succeeded.
 
 The registry lives in the `wickra-lib.r-universe.dev` repository as a single
-`packages.json`. Adding this project is one entry alongside the indicator
+`packages.json`. This project is one entry in it, alongside the indicator
 library's:
 
 ```json
@@ -200,8 +187,8 @@ library's:
 }
 ```
 
-Two things have to be true before that listing is worth making, and both are
-checked here rather than discovered days later in the registry's build log:
+Two things have to be true for that listing to build, and both are checked here
+rather than discovered days later in the registry's build log:
 
 - `R CMD check` must be clean, which is why `bindings/r/man` is generated and
   committed rather than left to roxygen at build time.
@@ -209,13 +196,6 @@ checked here rather than discovered days later in the registry's build log:
   which `scripts/check_r_abi_skew.py` asserts on every pull request. r-universe
   compiles the wrapper from the released tag against the *published* library, a
   pairing no job in this repository sees otherwise.
-
-### The first release
-
-The version in every manifest is `0.1.0` and has never been tagged, so the first
-release is `v0.1.0` itself -- there is no bump to run, only the CHANGELOG move
-and the tag. Skipping to `0.1.1` would burn a version number that was never
-published.
 
 ## Design rules
 

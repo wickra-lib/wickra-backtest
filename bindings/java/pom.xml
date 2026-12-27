@@ -11,7 +11,7 @@
 
   <name>wickra-backtest (Java)</name>
   <description>Java binding for the wickra-backtest engine over the C ABI (Foreign Function and Memory API).</description>
-  <url>https://github.com/wickra-lib/wickra-backtest</url>
+  <url>https://backtest.wickra.org</url>
 
   <licenses>
     <license>

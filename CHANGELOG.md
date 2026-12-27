@@ -16,6 +16,24 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
+- **A release no longer asks Maven Central for its own version.** The check
+  whether a version is already on Maven Central read it with `mvn help:evaluate`,
+  which first downloads maven-help-plugin from Central; under Central's
+  throttling (429) that download failed a release's Maven job. The version is
+  now read from `bindings/java/pom.xml` directly.
+- **The READMEs say what this repository has.** The example READMEs described
+  other files and commands than the ones there; Node.js 22 is required, not 18;
+  the npm WebAssembly package is wasm-pack's bundler build.
+- **Dependency updates from Dependabot (#191-#195):** `@napi-rs/cli` 3.11.1 and
+  `es-toolkit` 1.54.0 in the Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0,
+  `exec-maven-plugin` 3.7.0, and twelve GitHub Actions.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230 and
+  `pin-project-lite` 0.2.19:** `cargo deny check` failed on the advisories of
+  `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the yanked
+  `serde` 1.0.229.
 
 ## [0.2.3] - 2026-11-27
 

@@ -12,7 +12,7 @@
     <Authors>kingchenc</Authors>
     <Description>Streaming-native backtester for the Wickra indicator library — C# bindings over the C ABI.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-backtest</PackageProjectUrl>
+    <PackageProjectUrl>https://backtest.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-backtest</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>backtesting;trading;technical-analysis;quant;streaming;ffi;native</PackageTags>

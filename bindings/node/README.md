@@ -11,8 +11,6 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
 **Backtest and live — for Node.js. `npm install wickra-backtest` — prebuilt native binary, no system dependencies.**
 
 Node.js binding for the [wickra-backtest](https://github.com/wickra-lib/wickra-backtest) engine, built with
@@ -26,14 +24,13 @@ R bindings: one engine kernel behind every language.
 npm install wickra-backtest
 ```
 
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
+npm adds one optional package with the engine for your machine, for example
+`wickra-backtest-linux-x64-gnu` or `wickra-backtest-win32-arm64-msvc`; there are
+six of them.
 
 ### Requirements
 
-- Node.js 18+
-- The native addon (built from this crate with napi-rs)
+- Node.js 22 or newer (`engines` in `package.json`)
 
 ### Building from this repository (contributors)
 
@@ -90,9 +87,8 @@ const report = JSON.parse(runJson(JSON.stringify({ capital: 1000, spec, candles,
 
 See the [microstructure guide](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/MICROSTRUCTURE.md) for the feed shapes.
 
-The same strategy also runs one bar at a time, which is what makes a backtest and
-a live loop the same code path -- swap the array for a socket and nothing else
-changes:
+`StreamingBacktest` runs the spec for a live loop. It is also the faster way in
+from Node (see [Benchmark](#benchmark)), so a long history may go through it too:
 
 ```js
 const { StreamingBacktest } = require('.');
@@ -112,32 +108,19 @@ without producing a report.
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of napi-rs, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+Node is the one binding whose batch path is the slow one: 395 ns per bar for
+`run`, 291 ns for `step`. Six JavaScript arrays have to be converted for the
+batch, which costs more than 100 000 calls with plain numbers.
+`node benchmarks/throughput.js` shows it on your machine;
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary)
+has all languages.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/node)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://backtest.wickra.org/api/node>, types in [`index.d.ts`](https://github.com/wickra-lib/wickra-backtest/blob/main/bindings/node/index.d.ts)
+- **Example:** [`examples/node/backtest.js`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/node/backtest.js) reads a CSV, runs it both ways and exits non-zero if the reports differ
+- **Spec reference and recipes:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md), [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
+- **In the browser** use [`wickra-backtest-wasm`](https://www.npmjs.com/package/wickra-backtest-wasm) instead of this addon
 
 ## Security
 

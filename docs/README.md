@@ -44,8 +44,8 @@ can change the answer, it belongs beside the code — here.
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-backtest-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`backtest.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+A new operand, sizing rule or cost model changes `STRATEGY_SPEC.md`, the JSON
+schema and an example in one pull request; CI compares the three. The quickstarts
+are edited in
+[wickra-backtest-site](https://github.com/wickra-lib/wickra-backtest-site), the
+VitePress project behind backtest.wickra.org.

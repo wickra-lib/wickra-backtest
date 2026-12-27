@@ -1,42 +1,30 @@
 # Wickra Backtest WASM examples
 
-Browser demos for the [Wickra Backtest WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+One script, `backtest.cjs`, which runs the [WASM binding](../../bindings/wasm)
+under Node. A page that runs the same engine in the browser is a project of its
+own: [backtest-live.wickra.org](https://backtest-live.wickra.org), source in
+[wickra-backtest-live](https://github.com/wickra-lib/wickra-backtest-live).
 
 ## Build
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
+`require` needs the CommonJS form of the module, wasm-pack's `nodejs` target:
 
 ```bash
-wasm-pack build bindings/wasm --target web
+wasm-pack build bindings/wasm --target nodejs --out-dir pkg
 ```
 
-## Serve
-
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
+## Run
 
 ```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
+node examples/wasm/backtest.cjs
 ```
 
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
-
-## Demos
-
-| Demo | What it shows |
-|------|---------------|
+It reads [`sample.csv`](../sample.csv) and [`ema-cross.json`](../ema-cross.json),
+backtests the whole series, feeds the bars again one at a time and compares the
+two reports. In a browser a WebSocket would deliver those bars; the calls stay
+the same, and they are the ones the Node addon has.
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — the exports and the npm package.
+- [`examples/node/backtest.js`](../node/backtest.js) — the same program on the native addon.

@@ -11,8 +11,6 @@
 
 ---
 
-> **▶ Live demo:** run a strategy in your browser and watch the equity curve build bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)** · zero backend, the same engine this repository ships, compiled to WebAssembly.
-
 **Backtest and live — for Python. `pip install wickra-backtest` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
 Streaming-native backtester for the [Wickra](https://github.com/wickra-lib/wickra)
@@ -25,8 +23,8 @@ run and every other language binding by construction.
 pip install wickra-backtest
 ```
 
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
+CPython 3.9 or newer. PyPI has wheels for Linux (glibc and musl), macOS and
+Windows, x86-64 and arm64 each, and the package depends on nothing else.
 
 ## Quick start
 
@@ -47,9 +45,8 @@ print(report["metrics"])
 
 Lists, `array.array` and NumPy arrays all work as inputs (NumPy is not required).
 
-The same strategy also runs one bar at a time, which is what makes a backtest and
-a live loop the same code path — swap the array for a socket and nothing else
-changes:
+For live trading, or to look at the equity while a test runs, step through the
+bars yourself. `StreamingBacktest` is a context manager and reads the same dict:
 
 ```python
 with wbt.StreamingBacktest(spec=spec, capital=10_000) as bt:
@@ -64,32 +61,18 @@ Strategies that read a side feed pass it per bar with
 
 ## Benchmark
 
-`benchmarks/` reports this binding's throughput over the shared core. It measures
-the call overhead of PyO3, not a cross-library ratio (the same Rust core runs
-under every binding) — see the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md) for the
-numbers, the machine and how each harness is run.
+About 1.4 million bars a second, by either path: 709 ns per `step` and 673 ns per
+bar in `run`. The strategy's own share is what C needs, some 150 ns; the rest is
+Python objects. `python -m benchmarks.throughput` measures it, and
+`benchmarks/compare_libraries.py` sets the engine beside other Python
+backtesters. Table: [BENCHMARKS.md](https://github.com/wickra-lib/wickra-backtest/blob/main/BENCHMARKS.md#per-binding-throughput--the-cost-of-the-boundary).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Docs** (guides, spec reference, cookbook): <https://backtest.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-backtest/tree/main/examples/python)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-backtest>
-- **Strategy spec reference:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md)
-- **Cookbook:** [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-The same `StrategySpec` runs identically across Rust, Python, Node.js, WASM, C,
-C++, C#, Go, Java and R — one engine kernel, byte-identical reports.
-
-Wickra Backtest ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://backtest.wickra.org/api/python>
+- **Example:** [`examples/python/backtest.py`](https://github.com/wickra-lib/wickra-backtest/blob/main/examples/python/backtest.py)
+- **Every key a spec dict may have:** [STRATEGY_SPEC.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/STRATEGY_SPEC.md); six worked strategies: [COOKBOOK.md](https://github.com/wickra-lib/wickra-backtest/blob/main/docs/COOKBOOK.md)
+- **The indicators behind `"type"`:** <https://docs.wickra.org/Indicators-Overview>
 
 ## Security
 
