@@ -31,14 +31,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-backtest</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-backtest:0.2.3")
+implementation("org.wickra:wickra-backtest:0.2.4")
 ```
 
 The jar contains the compiled engine for Windows, Linux and macOS, x64 and arm64;
