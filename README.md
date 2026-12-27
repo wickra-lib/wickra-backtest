@@ -377,8 +377,8 @@ depend on this engine; the ones that read a
   pins a report in your repository and fails the build when it changes.
 - [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — breeds specs
   and lets this engine score them.
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — turns a
-  finished spec into a binary or a WASM module.
+- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — writes a
+  Rust project around a finished spec, ready to build as a program or for WASM.
 - [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — edits
   a spec in the browser, in four languages side by side.
 
