@@ -30,7 +30,7 @@
     <dependency>
       <groupId>org.json</groupId>
       <artifactId>json</artifactId>
-      <version>20260814</version>
+      <version>20261213</version>
     </dependency>
   </dependencies>
 
@@ -50,7 +50,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>3.8.0</version>
         <configuration>
           <executable>${java.home}/bin/java</executable>
           <arguments>

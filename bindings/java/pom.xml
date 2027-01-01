@@ -58,7 +58,7 @@
     <dependency>
       <groupId>org.json</groupId>
       <artifactId>json</artifactId>
-      <version>20260814</version>
+      <version>20261213</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -73,7 +73,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.7.0</version>
         <configuration>
           <!-- FFM is stable since Java 22; native access still needs opting in. -->
           <argLine>--enable-native-access=ALL-UNNAMED "-Djava.library.path=${native.lib.dir}"</argLine>
@@ -110,7 +110,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-source-plugin</artifactId>
-            <version>3.4.0</version>
+            <version>3.5.0</version>
             <configuration>
               <!-- The release workflow stages every platform's native library
                    into src/main/resources/native/ before the deploy. They belong
