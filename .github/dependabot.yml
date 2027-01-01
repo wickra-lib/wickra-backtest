@@ -1,17 +1,25 @@
 version: 2
-updates:
-  # Rust workspace (root Cargo.toml + all member crates).
-  - package-ecosystem: cargo
-    directory: "/"
+
+# One pull request a month for the whole repository: every entry below joins the group `all`. The schedule and the
+# commit message are the group's -- GitHub refuses a commit-message or a limit in an entry of a group -- and what an
+# entry leaves out is said there by its `ignore`. An entry with a limit of 0 stays outside: security updates alone.
+multi-ecosystem-groups:
+  all:
     schedule:
       interval: monthly
       time: "06:00"
       timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps(all)"
+
+updates:
+  # Rust workspace (root Cargo.toml + all member crates).
+  - package-ecosystem: cargo
+    directory: "/"
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(cargo)"
     # ureq is intentionally pinned to 2.x. ureq 3 unconditionally pulls
     # webpki-root-certs (CDLA-Permissive-2.0); the native-tls / OS-trust-store
     # setup deliberately avoids that licence (same precedent as wickra-data).
@@ -29,15 +37,6 @@ updates:
       # update type: Dependabot classifies a 0.x minor as a minor update and
       # would propose it straight through a major-only hold.
       - dependency-name: "schemars"
-    groups:
-      # napi-rs (napi / napi-derive / napi-build) is a coordinated major
-      # migration that must move with @napi-rs/cli on the npm side — keep it in
-      # its own PR rather than bundled with unrelated crate bumps.
-      napi:
-        patterns: ["napi", "napi-derive", "napi-build"]
-      cargo:
-        patterns: ["*"]
-        exclude-patterns: ["napi", "napi-derive", "napi-build"]
 
   # The fuzz harness detaches itself from the workspace (cargo-fuzz builds it
   # with its own sanitizer flags), which also puts it outside the entry above and
@@ -45,15 +44,10 @@ updates:
   # other watcher.
   - package-ecosystem: cargo
     directory: "/fuzz"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(fuzz)"
     # fuzz/Cargo.toml declares only libfuzzer-sys and two path dependencies, but
     # Dependabot follows those back into the root workspace -- so without these
     # this entry proposes changes to the root Cargo.toml that the entry above
@@ -64,47 +58,28 @@ updates:
       - dependency-name: "ureq"
         update-types: ["version-update:semver-major"]
       - dependency-name: "schemars"
-    groups:
-      fuzz:
-        patterns: ["*"]
 
   # Node binding npm dependencies.
   - package-ecosystem: npm
     directory: "/bindings/node"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(npm)"
     # The six per-platform packages are ours. They are optionalDependencies of
     # this one, versioned in lockstep by `napi version`, and never published
     # independently -- so Dependabot has nothing to find and its lookup fails
     # with a 404 on every run. They are not third-party dependencies to track.
     ignore:
       - dependency-name: "wickra-backtest-*"
-    groups:
-      node-binding:
-        patterns: ["*"]
 
   # Python binding pip dependencies.
   - package-ecosystem: pip
     directory: "/bindings/python"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(pip)"
-    groups:
-      python-binding:
-        patterns: ["*"]
 
   # The hash-locked CI dev tooling. Nothing watched these before, so a advisory
   # against maturin or pytest would have sat in the tree unnoticed.
@@ -139,24 +114,16 @@ updates:
   # the version comment after each pinned SHA and bumps both together).
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(actions)"
     # dtolnay/rust-toolchain@<channel> pins a Rust toolchain (e.g. 1.86 for the
     # MSRV job, 1.88 for the Node binding), not an action version. Dependabot
     # misreads the channel as a version and proposes non-existent Rust releases
     # (e.g. 1.100). The toolchain pins are managed manually with the MSRV policy.
     ignore:
       - dependency-name: "dtolnay/rust-toolchain"
-    groups:
-      github-actions:
-        patterns: ["*"]
 
   # Java binding (Maven) — tracks the C-ABI binding's build/publishing plugins.
   - package-ecosystem: maven
@@ -167,36 +134,20 @@ updates:
       # The example depends on org.json, which the binding does not -- an
       # external package that nothing was watching.
       - "/examples/java"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(maven)"
-    groups:
-      maven:
-        patterns: ["*"]
 
   # C# binding (NuGet). The published Wickra.Backtest.csproj is a thin C-ABI
   # wrapper with no external packages; the test project pulls xunit and
   # Microsoft.NET.Test.Sdk.
   - package-ecosystem: nuget
     directory: "/bindings/csharp/Wickra.Backtest.Tests"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(nuget)"
-    groups:
-      nuget:
-        patterns: ["*"]
 
   # Go binding (Go modules). The binding's own go.mod has no external deps but
   # Dependabot keeps the toolchain/directive current.
@@ -206,15 +157,7 @@ updates:
       # A separate module that `replace`s the binding with this tree's, so it is
       # not covered by the entry above.
       - "/examples/go"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(gomod)"
-    groups:
-      go-binding:
-        patterns: ["*"]
