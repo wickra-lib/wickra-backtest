@@ -121,7 +121,7 @@ jobs:
       # --- init -------------------------------------------------------------
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         # Overlay (incremental) databases need `build-mode: none`. A traced build --
         # manual or autobuild -- cannot produce one, and the action then falls back
         # to a full database with a warning on every run. Turning overlay off for
@@ -171,6 +171,6 @@ jobs:
           cmake --build examples/c/build --config Release
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:${{ matrix.language }}"
